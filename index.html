@@ -11,12 +11,6 @@
   --bg:#f3f5f9; --card:#ffffff; --fg:#111827; --muted:#6b7280; --line:#e5e7eb;
   --accent:#1D4FC4; --ok:#0E7A4A; --bad:#b91c1c; --chip:#eef2ff;
 }
-@media (prefers-color-scheme: dark){:root:not(.light){
-  --bg:#0f1115; --card:#1a1d24; --fg:#f3f4f6; --muted:#9ca3af; --line:#2a2e37; --chip:#232838; color-scheme:dark;
-}}
-:root.dark{
-  --bg:#0f1115; --card:#1a1d24; --fg:#f3f4f6; --muted:#9ca3af; --line:#2a2e37; --chip:#232838; color-scheme:dark;
-}
 :root.light{
   --bg:#f3f5f9; --card:#ffffff; --fg:#111827; --muted:#6b7280; --line:#e5e7eb; --chip:#eef2ff; color-scheme:light;
 }
@@ -84,13 +78,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:26px 0 8px;}
 const tg = window.Telegram && Telegram.WebApp;
 function applyTheme(){
   try{
-    const r=document.documentElement;
-    r.classList.remove('dark','light');
-    r.classList.add(tg.colorScheme==='dark'?'dark':'light');
-    const t=tg.themeParams||{};
-    const set=(k,v)=>{ if(v && /^#[0-9a-fA-F]{6}$/.test(v)) r.style.setProperty(k,v); };
-    set('--bg',t.secondary_bg_color); set('--card',t.section_bg_color||t.bg_color);
-    set('--fg',t.text_color); set('--muted',t.hint_color);
+    document.documentElement.classList.add('light');
+    if(tg.setHeaderColor) tg.setHeaderColor('#ffffff');
+    if(tg.setBackgroundColor) tg.setBackgroundColor('#f3f5f9');
   }catch(e){}
 }
 if (tg){ try{ tg.ready(); tg.expand(); applyTheme();
