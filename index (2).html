@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PrintWell LMS</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>📚</text></svg>">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#f3f5f9; --card:#ffffff; --fg:#111827; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#1D4FC4; --ok:#0E7A4A; --bad:#b91c1c; --chip:#eef2ff;
+}
+:root.light{
+  --bg:#f3f5f9; --card:#ffffff; --fg:#111827; --muted:#6b7280; --line:#e5e7eb; --chip:#eef2ff; color-scheme:light;
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-left,0px)) 0 max(14px,env(safe-area-inset-right,0px));}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;}
+.hrow{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto;padding:0 14px;}
+.hback[hidden]{display:none!important}
+.hback{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);
+  font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}
+.htitle{font-weight:700;font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lang{flex:0 0 auto;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);}
+.lang button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13px;padding:7px 10px;cursor:pointer;}
+.lang button.on{background:var(--accent);color:#fff;}
+h1{font-size:22px;margin:14px 0 4px;} .sub{color:var(--muted);font-size:14px;margin:0 0 14px;}
+.dept{margin:18px 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--dc,#1D4FC4);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:8px 0;cursor:pointer;
+  display:flex;align-items:center;gap:12px;}
+.card:active{transform:scale(.995)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--dc,#1D4FC4);flex:0 0 auto;}
+.cmain{flex:1;min-width:0;} .ctitle{font-weight:700;} .cdesc{color:var(--muted);font-size:13px;margin-top:2px;}
+.cright{flex:0 0 auto;color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px;}
+.badge{background:var(--chip);color:var(--accent);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;}
+.done{color:var(--ok);font-size:16px;}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);
+  font-size:15px;margin:4px 0 6px;outline:none;}
+.lesson-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:10px 0;
+  white-space:pre-wrap;overflow-wrap:break-word;font-size:15px;}
+.lesson-card b{font-size:15.5px;}
+.pager{display:flex;align-items:center;gap:10px;margin:12px 0;}
+.pager button{flex:1;padding:13px;border-radius:12px;border:0;font-size:15px;font-weight:700;cursor:pointer;
+  background:var(--accent);color:#fff;}
+.pager button.ghost{background:var(--card);color:var(--fg);border:1px solid var(--line);}
+.pager button:disabled{opacity:.4}
+.pcount{color:var(--muted);font-size:13px;text-align:center;flex:0 0 auto;min-width:54px;}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:10px 0;}
+.qtext{font-weight:700;margin-bottom:12px;white-space:pre-wrap;}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:7px 0;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg);color:var(--fg);font-size:15px;cursor:pointer;white-space:pre-wrap;}
+.opt.sel{border-color:var(--accent);background:var(--chip);}
+.opt.ok{border-color:var(--ok);background:rgba(14,122,74,.12);}
+.opt.bad{border-color:var(--bad);background:rgba(185,28,28,.10);}
+.opt .n{display:inline-block;min-width:20px;font-weight:800;color:var(--accent);}
+.why{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14px;white-space:pre-wrap;}
+.why.ok{background:rgba(14,122,74,.12);color:var(--ok);} .why.bad{background:rgba(185,28,28,.10);color:var(--bad);}
+.why .exp{color:var(--fg);display:block;margin-top:6px;}
+.score{text-align:center;padding:30px 16px;}
+.score .big{font-size:44px;font-weight:800;}
+.note{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);margin:10px 0;}
+.loading{text-align:center;color:var(--muted);padding:60px 0;}
+footer{color:var(--muted);font-size:12px;text-align:center;margin:26px 0 8px;}
+</style>
+</head>
+<body>
+<header><div class="hrow">
+  <button class="hback" id="back" hidden>‹</button>
+  <div class="htitle" id="htitle">PrintWell LMS</div>
+  <div class="lang"><button id="luz">UZ</button><button id="lru">RU</button></div>
+</div></header>
+<div class="wrap" id="app"><div class="loading">⏳</div></div>
+<script>
+"use strict";
+const tg = window.Telegram && Telegram.WebApp;
+function applyTheme(){
+  try{
+    document.documentElement.classList.add('light');
+    if(tg.setHeaderColor) tg.setHeaderColor('#ffffff');
+    if(tg.setBackgroundColor) tg.setBackgroundColor('#f3f5f9');
+  }catch(e){}
+}
+if (tg){ try{ tg.ready(); tg.expand(); applyTheme();
+  tg.onEvent && tg.onEvent('themeChanged', applyTheme);
+}catch(e){} }
+
+const DC={sot:'#1D4FC4',diz:'#7C3AED',ish:'#0E7A4A',omb:'#0E7490',bux:'#B45309',kad:'#9D2E8C'};
+const S={uz:{depts:{sot:'SOTUV',diz:'DIZAYN',ish:'ISHLAB CHIQARISH',omb:'OMBOR',bux:'BUXGALTERIYA',kad:'KADRLAR'},
+  home:'Lavozimingizni tanlang',homeSub:'Darslar va mashq testlari',search:'Qidirish...',lessons:'dars',
+  cards:'sahifa',qs:'savol',practice:'🧠 Mashqni boshlash',next:'Keyingi',prev:'Orqaga',check:'Tekshirish',
+  nextQ:'Keyingi savol',finish:'Yakunlash',ok:"To'g'ri!",bad:"Noto'g'ri.",readDone:"O'qildi ✓",
+  note:'Bu mashq rejimi: natijalar saqlanmaydi. Rasmiy test va sertifikat — botning o‘zida.',
+  orderHint:'Qadamlarni tartib bilan bosing',score:'Natija',again:'Qayta ishlash',toCourse:'Darslarga qaytish',
+  greet:'Assalomu alaykum'},
+ ru:{depts:{sot:'ПРОДАЖИ',diz:'ДИЗАЙН',ish:'ПРОИЗВОДСТВО',omb:'СКЛАД',bux:'БУХГАЛТЕРИЯ',kad:'КАДРЫ'},
+  home:'Выберите должность',homeSub:'Уроки и тренировочные тесты',search:'Поиск...',lessons:'уроков',
+  cards:'страниц',qs:'вопросов',practice:'🧠 Начать тренировку',next:'Дальше',prev:'Назад',check:'Проверить',
+  nextQ:'Следующий вопрос',finish:'Завершить',ok:'Верно!',bad:'Неверно.',readDone:'Прочитано ✓',
+  note:'Это режим тренировки: результаты не сохраняются. Официальный тест и сертификат — в самом боте.',
+  orderHint:'Нажимайте шаги по порядку',score:'Результат',again:'Пройти ещё раз',toCourse:'К урокам',
+  greet:'Здравствуйте'}};
+
+let lang='uz'; try{ lang=localStorage.getItem('pw_lang')||((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code==='ru')?'ru':'uz'); }catch(e){}
+let DATA=null, cache={};
+let view={name:'home'}; let stack=[];
+const app=document.getElementById('app'), htitle=document.getElementById('htitle'), backBtn=document.getElementById('back');
+
+function mark(k){ try{ const d=JSON.parse(localStorage.getItem('pw_read')||'{}'); d[k]=1; localStorage.setItem('pw_read',JSON.stringify(d)); }catch(e){} }
+function isRead(k){ try{ return !!(JSON.parse(localStorage.getItem('pw_read')||'{}')[k]); }catch(e){ return false; } }
+
+async function load(){
+  if(cache[lang]){ DATA=cache[lang]; render(); return; }
+  app.innerHTML='<div class="loading">⏳</div>';
+  const r=await fetch('data_'+lang+'.json'); DATA=await r.json(); cache[lang]=DATA; render();
+}
+function setLang(l){ lang=l; try{localStorage.setItem('pw_lang',l);}catch(e){} syncLang(); load(); }
+function syncLang(){ document.getElementById('luz').classList.toggle('on',lang==='uz');
+  document.getElementById('lru').classList.toggle('on',lang==='ru'); }
+document.getElementById('luz').onclick=()=>setLang('uz');
+document.getElementById('lru').onclick=()=>setLang('ru');
+
+function go(v){ stack.push(view); view=v; render(); window.scrollTo(0,0); }
+function back(){ if(stack.length){ view=stack.pop(); render(); window.scrollTo(0,0);} }
+backBtn.onclick=back;
+if(tg&&tg.BackButton){ tg.BackButton.onClick(back); }
+function syncBack(){ const show=stack.length>0;
+  if(tg&&tg.BackButton){ try{ show?tg.BackButton.show():tg.BackButton.hide(); }catch(e){} backBtn.hidden=true; }
+  else backBtn.hidden=!show; }
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function rich(s){ // faqat <b>/<i> ruxsat
+  return esc(s).replace(/&lt;(\/?)(b|i)&gt;/g,'<$1$2>');
+}
+
+function render(){
+  syncLang(); syncBack();
+  const t=S[lang];
+  if(!DATA){ app.innerHTML='<div class="loading">⏳</div>'; return; }
+  if(view.name==='home'){
+    htitle.textContent='PrintWell LMS';
+    const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+    let h='<h1>'+t.home+'</h1><p class="sub">'+(u?t.greet+', '+esc(u.first_name||'')+' · ':'')+t.homeSub+'</p>';
+    h+='<input class="search" id="q" placeholder="'+t.search+'">';
+    h+='<div id="list"></div><footer>PrintWell · LMS</footer>';
+    app.innerHTML=h;
+    const list=document.getElementById('list');
+    const draw=f=>{ let o='',last='';
+      for(const pid of DATA.order){ const p=DATA.positions[pid];
+        if(f && !p.title.toLowerCase().includes(f)) continue;
+        if(p.dept!==last){ o+='<div class="dept" style="--dc:'+DC[p.dept]+'">'+t.depts[p.dept]+'</div>'; last=p.dept; }
+        o+='<div class="card" style="--dc:'+DC[p.dept]+'" data-pid="'+pid+'"><span class="dot"></span>'+
+           '<div class="cmain"><div class="ctitle">'+esc(p.title)+'</div></div>'+
+           '<div class="cright"><span class="badge">'+p.course.length+' '+t.lessons+'</span>›</div></div>'; }
+      list.innerHTML=o;
+      list.querySelectorAll('.card').forEach(c=>c.onclick=()=>go({name:'course',pid:c.dataset.pid}));
+    };
+    draw('');
+    document.getElementById('q').oninput=e=>draw(e.target.value.trim().toLowerCase());
+  }
+  else if(view.name==='course'){
+    const p=DATA.positions[view.pid]; htitle.textContent=p.title;
+    let h='<h1 style="font-size:19px">'+esc(p.title)+'</h1><p class="sub">'+p.course.length+' '+t.lessons+'</p>';
+    p.course.forEach((les,i)=>{ const k=view.pid+':'+i;
+      h+='<div class="card" style="--dc:'+DC[p.dept]+'" data-i="'+i+'"><span class="dot"></span>'+
+        '<div class="cmain"><div class="ctitle">'+esc(les.title)+'</div>'+
+        (les.desc?'<div class="cdesc">'+esc(les.desc)+'</div>':'')+'</div>'+
+        '<div class="cright">'+(isRead(k)?'<span class="done">✓</span>':'')+
+        '<span class="badge">'+les.cards.length+'</span>›</div></div>'; });
+    h+='<div class="note">'+t.note+'</div>';
+    app.innerHTML=h;
+    app.querySelectorAll('.card').forEach(c=>c.onclick=()=>go({name:'lesson',pid:view.pid,li:+c.dataset.i,ci:0}));
+  }
+  else if(view.name==='lesson'){
+    const p=DATA.positions[view.pid], les=p.course[view.li]; htitle.textContent=les.title;
+    const n=les.cards.length, i=view.ci;
+    let h='<div class="lesson-card">'+rich(les.cards[i])+'</div>';
+    h+='<div class="pager"><button class="ghost" id="pv" '+(i===0?'disabled':'')+'>‹ '+t.prev+'</button>'+
+       '<div class="pcount">'+(i+1)+' / '+n+'</div>'+
+       '<button id="nx">'+(i===n-1?(les.questions.length?t.practice:t.readDone):t.next+' ›')+'</button></div>';
+    if(i===n-1) h+='<div class="note">'+t.note+'</div>';
+    app.innerHTML=h;
+    document.getElementById('pv').onclick=()=>{ view.ci--; render(); window.scrollTo(0,0); };
+    document.getElementById('nx').onclick=()=>{
+      if(i<n-1){ view.ci++; render(); window.scrollTo(0,0); }
+      else { mark(view.pid+':'+view.li);
+        if(les.questions.length) go({name:'quiz',pid:view.pid,li:view.li,qi:0,sel:[],done:false,right:0,ord:[]});
+        else back(); } };
+  }
+  else if(view.name==='quiz'){
+    const p=DATA.positions[view.pid], les=p.course[view.li], qs=les.questions;
+    htitle.textContent=les.title;
+    if(view.qi>=qs.length){ // natija
+      const pct=Math.round(100*view.right/qs.length);
+      app.innerHTML='<div class="qbox score"><div class="sub">'+t.score+'</div>'+
+        '<div class="big">'+view.right+' / '+qs.length+'</div><div class="sub">'+pct+'%</div></div>'+
+        '<div class="pager"><button class="ghost" id="ag">'+t.again+'</button>'+
+        '<button id="bk">'+t.toCourse+'</button></div><div class="note">'+t.note+'</div>';
+      document.getElementById('ag').onclick=()=>{ view.qi=0; view.right=0; view.sel=[]; view.done=false; view.ord=[]; render(); };
+      document.getElementById('bk').onclick=()=>{ // kursga qaytish: stackdan lesson/quizlarni olib tashlash
+        while(stack.length && stack[stack.length-1].name!=='course') stack.pop();
+        back(); };
+      return;
+    }
+    const q=qs[view.qi];
+    let h='<div class="qbox"><div class="sub">'+(view.qi+1)+' / '+qs.length+'</div>'+
+      '<div class="qtext">'+rich(q.q)+'</div>';
+    if(q.type==='order'){
+      h+='<div class="sub">'+t.orderHint+'</div>';
+      q.items.forEach((it,idx)=>{ const pos=view.ord.indexOf(idx);
+        let cls='opt'+(pos>=0?' sel':'');
+        if(view.done){ cls='opt '+(view.ordOk?'ok':(pos===idx?'ok':'bad')); }
+        h+='<button class="'+cls+'" data-i="'+idx+'"><span class="n">'+(pos>=0?(pos+1)+'.':'')+'</span> '+rich(q.items[idx])+'</button>'; });
+    } else {
+      q.options.forEach((op,idx)=>{ let cls='opt';
+        const sel=view.sel.includes(idx);
+        if(view.done){ const corr=Array.isArray(q.correct)?q.correct.includes(idx):q.correct===idx;
+          if(corr) cls+=' ok'; else if(sel) cls+=' bad'; }
+        else if(sel) cls+=' sel';
+        h+='<button class="'+cls+'" data-i="'+idx+'">'+rich(op)+'</button>'; });
+    }
+    if(view.done){ const good=view.lastOk;
+      h+='<div class="why '+(good?'ok':'bad')+'"><b>'+(good?t.ok:t.bad)+'</b>'+
+         (q.why?'<span class="exp">'+rich(q.why)+'</span>':'')+'</div>'; }
+    h+='</div><div class="pager">';
+    if(!view.done) h+='<button id="ck">'+t.check+'</button>';
+    else h+='<button id="nq">'+(view.qi===qs.length-1?t.finish:t.nextQ)+' ›</button>';
+    h+='</div>';
+    app.innerHTML=h;
+    if(!view.done){
+      app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+        const idx=+b.dataset.i;
+        if(q.type==='order'){ const pos=view.ord.indexOf(idx);
+          if(pos>=0) view.ord.splice(pos,1); else view.ord.push(idx); }
+        else if(q.type==='multi'){ const pos=view.sel.indexOf(idx);
+          if(pos>=0) view.sel.splice(pos,1); else view.sel.push(idx); }
+        else view.sel=[idx];
+        render(); });
+      document.getElementById('ck').onclick=()=>{
+        let ok=false;
+        if(q.type==='order'){ ok = view.ord.length===q.items.length && view.ord.every((v,i)=>v===i); view.ordOk=ok; }
+        else if(q.type==='multi'){ const c=q.correct.slice().sort().join(','), s=view.sel.slice().sort().join(','); ok=c===s && view.sel.length>0; }
+        else ok = view.sel[0]===q.correct;
+        if(view.sel.length===0 && view.ord.length===0 && q.type!=='order' ) return;
+        if(q.type==='order' && view.ord.length===0) return;
+        view.done=true; view.lastOk=ok; if(ok) view.right++;
+        render(); };
+    } else {
+      document.getElementById('nq').onclick=()=>{ view.qi++; view.sel=[]; view.ord=[]; view.done=false; render(); window.scrollTo(0,0); };
+    }
+  }
+}
+load();
+</script>
+</body>
+</html>
